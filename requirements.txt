@@ -1,0 +1,2 @@
+# Offline runner: Python 3.11+ standard library only.
+# For the LangGraph runner: python -m pip install -r requirements-langgraph.txt
