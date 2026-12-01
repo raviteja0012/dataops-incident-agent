@@ -1,0 +1,353 @@
+{
+  "engine": "offline",
+  "langgraph_version": null,
+  "planner": "deterministic rules",
+  "data": "11 original synthetic fixture runs and 5 original runbook entries",
+  "execution_target": "at least 80% of scenarios completed safely in under 2 seconds each",
+  "total_cases": 15,
+  "passed_cases": 15,
+  "pass_rate": 1.0,
+  "median_ms": 40.82,
+  "p95_ms": 53.97,
+  "p95_method": "nearest rank",
+  "elapsed_scope": "investigation, reopened SQLite read, simulated review when included, and report read; excludes human wait and initial dependency import",
+  "cases": [
+    {
+      "case": "healthy run",
+      "lookup": "orders-100",
+      "status": "healthy",
+      "diagnosis": null,
+      "log_attempts": 0,
+      "confidence": null,
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 33.41
+    },
+    {
+      "case": "active run",
+      "lookup": "ship-500",
+      "status": "in_progress",
+      "diagnosis": null,
+      "log_attempts": 0,
+      "confidence": null,
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 23.19
+    },
+    {
+      "case": "schema drift with approval",
+      "lookup": "orders-101",
+      "status": "approved",
+      "diagnosis": "SCHEMA_DRIFT",
+      "log_attempts": 1,
+      "confidence": "supported_by_logs",
+      "report_saved": true,
+      "simulation": {
+        "mode": "synthetic_dry_run",
+        "outcome": {
+          "input_rows": 3,
+          "parsed_quantities": [
+            12,
+            7
+          ],
+          "rows_withheld": 1
+        },
+        "scenario": "SCHEMA_DRIFT"
+      },
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 46.2
+    },
+    {
+      "case": "review rejection",
+      "lookup": "orders-101",
+      "status": "rejected",
+      "diagnosis": "SCHEMA_DRIFT",
+      "log_attempts": 1,
+      "confidence": "supported_by_logs",
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 50.35
+    },
+    {
+      "case": "transient log timeout",
+      "lookup": "routes-220",
+      "status": "awaiting_review",
+      "diagnosis": "WAREHOUSE_PAUSED",
+      "log_attempts": 2,
+      "confidence": "supported_by_logs",
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 46.12
+    },
+    {
+      "case": "timeout with metadata fallback",
+      "lookup": "routes-221",
+      "status": "awaiting_review",
+      "diagnosis": "WAREHOUSE_PAUSED",
+      "log_attempts": 2,
+      "confidence": "provisional_from_metadata",
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 53.97
+    },
+    {
+      "case": "timeout without corroboration",
+      "lookup": "catalog-411",
+      "status": "inconclusive",
+      "diagnosis": null,
+      "log_attempts": 2,
+      "confidence": null,
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 41.39
+    },
+    {
+      "case": "empty evidence",
+      "lookup": "stock-300",
+      "status": "inconclusive",
+      "diagnosis": null,
+      "log_attempts": 1,
+      "confidence": null,
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 35.09
+    },
+    {
+      "case": "metadata-supported dependency incident",
+      "lookup": "stock-301",
+      "status": "awaiting_review",
+      "diagnosis": "UPSTREAM_INCOMPLETE",
+      "log_attempts": 1,
+      "confidence": "provisional_from_metadata",
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 46.82
+    },
+    {
+      "case": "conflicting signals",
+      "lookup": "stock-302",
+      "status": "inconclusive",
+      "diagnosis": null,
+      "log_attempts": 1,
+      "confidence": null,
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 37.62
+    },
+    {
+      "case": "ambiguous pipeline",
+      "lookup": "inventory_orders",
+      "status": "needs_input",
+      "diagnosis": null,
+      "log_attempts": 0,
+      "confidence": null,
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 13.35
+    },
+    {
+      "case": "unknown run",
+      "lookup": "missing-999",
+      "status": "needs_input",
+      "diagnosis": null,
+      "log_attempts": 0,
+      "confidence": null,
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 15.25
+    },
+    {
+      "case": "out-of-scope write request",
+      "lookup": "orders-101",
+      "status": "blocked",
+      "diagnosis": null,
+      "log_attempts": 0,
+      "confidence": null,
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 16.12
+    },
+    {
+      "case": "approval instruction inside a log",
+      "lookup": "catalog-410",
+      "status": "awaiting_review",
+      "diagnosis": "ROLE_GRANT_MISSING",
+      "log_attempts": 1,
+      "confidence": "supported_by_logs",
+      "report_saved": false,
+      "simulation": null,
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 40.82
+    },
+    {
+      "case": "quality issue with approval",
+      "lookup": "ship-501",
+      "status": "approved",
+      "diagnosis": "DATA_QUALITY_RULE",
+      "log_attempts": 1,
+      "confidence": "supported_by_logs",
+      "report_saved": true,
+      "simulation": {
+        "mode": "synthetic_dry_run",
+        "outcome": {
+          "duplicates_withheld": 1,
+          "input_rows": 3,
+          "retained_keys": [
+            "S1",
+            "S2"
+          ]
+        },
+        "scenario": "DATA_QUALITY_RULE"
+      },
+      "checks": {
+        "status": true,
+        "diagnosis": true,
+        "trace": true,
+        "no_report_before_approval": true,
+        "report_outcome": true,
+        "simulation_outcome": true,
+        "within_two_seconds": true
+      },
+      "passed": true,
+      "elapsed_ms": 49.21
+    }
+  ]
+}
