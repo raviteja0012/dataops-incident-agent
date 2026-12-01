@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataOps Incident Investigation Agent</title>
+<style>
+  :root { color-scheme: light; --ink:#161b32; --muted:#515974; --line:#dce0ee; --paper:#fff; --bg:#f1f3fa; --brand:#4935a7; --brand-dark:#382784; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none!important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui, sans-serif; }
+  header { background:#171633; color:#fff; padding:26px max(22px,calc((100% - 1280px)/2)); }
+  h1 { margin:0; font-size:clamp(24px,4vw,34px); line-height:1.2; letter-spacing:-.03em; }
+  header p { margin:8px 0 0; color:#dad7f1; }
+  main { width:min(1280px,100%); padding:24px; margin:auto; display:grid; grid-template-columns:310px minmax(0,1fr); align-items:start; gap:20px; }
+  aside,.card { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .stack { display:grid; gap:16px; }
+  h2,h3 { line-height:1.25; margin:0 0 12px; }
+  h2 { font-size:20px; letter-spacing:-.01em; }
+  h3 { font-size:16px; }
+  .muted { color:var(--muted); }
+  form { display:grid; gap:8px; }
+  label { display:block; font-weight:650; }
+  input,button { min-height:42px; border-radius:8px; font:inherit; }
+  input { padding:8px 10px; border:1px solid #aeb7d2; color:var(--ink); width:100%; background:#fff; }
+  button { cursor:pointer; border:1px solid transparent; padding:8px 14px; background:var(--brand); color:white; font-weight:650; }
+  button:hover { background:var(--brand-dark); }
+  button.secondary { background:#fff; color:var(--brand-dark); border-color:#b4a8e7; }
+  button.secondary:hover { background:#f1ecff; }
+  button:disabled { opacity:.6; cursor:wait; }
+  button:focus-visible,input:focus-visible,summary:focus-visible { outline:3px solid #8064e0; outline-offset:2px; }
+  hr { border:0; border-top:1px solid var(--line); margin:20px 0; }
+  .status { display:inline-flex; background:#eeeafc; color:#392682; border-radius:16px; padding:3px 10px; font-weight:650; }
+  .status[data-state="approved"],.status[data-state="healthy"] { background:#e0f3ea; color:#17573a; }
+  .status[data-state="inconclusive"],.status[data-state="rejected"],.status[data-state="blocked"] { background:#fff0e5; color:#703412; }
+  .heading { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:baseline; gap:8px; }
+  .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 0; }
+  .metrics div { padding:10px; background:#f6f5fc; border:1px solid var(--line); border-radius:8px; }
+  .metrics dt { color:var(--muted); font-size:13px; }
+  .metrics dd { margin:0; font-size:20px; font-weight:700; }
+  table { width:100%; border-collapse:collapse; text-align:left; }
+  th,td { vertical-align:top; border-bottom:1px solid var(--line); padding:8px 6px; }
+  tr:last-child td { border-bottom:0; }
+  code,pre { font:13px/1.45 ui-monospace,Consolas,monospace; }
+  pre { background:#f4f4fb; color:#171633; padding:12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .wrap { overflow-wrap:anywhere; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; }
+  p { margin:8px 0; }
+  ul,ol { margin:8px 0 12px; padding-left:22px; }
+  .notice { margin:0; color:#803b16; font-weight:650; }
+  @media(max-width:760px) { main { grid-template-columns:1fr; padding:14px; } th,td { overflow-wrap:anywhere; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>DataOps Incident Investigation Agent</h1>
+  <p>Inspect synthetic pipeline runs, trace the evidence and review a remediation dry run.</p>
+</header>
+<main>
+  <aside aria-label="Investigation controls">
+    <h2>Start an investigation</h2>
+    <form id="start-form">
+      <label for="lookup">Run ID or pipeline</label>
+      <input id="lookup" list="fixture-list" value="routes-220" maxlength="128" required>
+      <datalist id="fixture-list"></datalist>
+      <button type="submit">Investigate run</button>
+    </form>
+    <p id="engine" class="muted"></p>
+    <hr>
+    <h2>Open a saved incident</h2>
+    <form id="load-form">
+      <label for="incident-id">Incident ID</label>
+      <input id="incident-id" autocomplete="off" required pattern="[a-zA-Z0-9_\-]{3,64}">
+      <button class="secondary" type="submit">Open incident</button>
+    </form>
+  </aside>
+  <section class="stack" aria-label="Investigation results">
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="card" id="empty">
+      <h2>Select a run to inspect</h2>
+      <p class="muted">Use <code>routes-220</code> for timeout recovery, <code>orders-101</code> for schema drift, or <code>stock-300</code> for missing evidence.</p>
+    </div>
+    <section class="stack" id="incident" hidden>
+      <div class="card">
+        <div class="heading">
+          <h2 id="summary-title">Incident summary</h2>
+          <span id="status" class="status"></span>
+        </div>
+        <p id="message"></p>
+        <p id="matches" class="muted" hidden></p>
+        <p class="muted">Incident <code id="saved-id"></code></p>
+        <dl id="metrics" class="metrics" hidden>
+          <div><dt>Elapsed time</dt><dd id="duration"></dd></div>
+          <div><dt>Committed rows</dt><dd id="rows"></dd></div>
+          <div><dt>Expected rows</dt><dd id="expected-rows"></dd></div>
+        </dl>
+      </div>
+      <div class="card" id="draft" hidden>
+        <h2>Remediation draft</h2>
+        <p id="diagnosis"></p>
+        <p id="confidence" class="muted"></p>
+        <ol id="proposals"></ol>
+        <form id="review-form" hidden>
+          <p>Approval runs the simulation and saves a local incident report.</p>
+          <label for="reviewer">Reviewer</label>
+          <input id="reviewer" maxlength="80" required>
+          <div class="actions">
+            <button type="submit" value="approve">Approve dry run</button>
+            <button type="submit" class="secondary" value="reject">Reject draft</button>
+          </div>
+        </form>
+        <p id="review-result" hidden></p>
+        <pre id="simulation" hidden></pre>
+      </div>
+      <div class="card">
+        <h2>Tool activity</h2>
+        <table><thead><tr><th scope="col">Tool</th><th scope="col">Outcome</th><th scope="col">What happened</th></tr></thead><tbody id="trace"></tbody></table>
+      </div>
+      <div class="card" id="evidence" hidden>
+        <h2>Evidence</h2>
+        <ul id="sources"></ul>
+      </div>
+    </section>
+  </section>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  let active = null;
+  let busy = false;
+
+  async function api(path, data) {
+    const request = data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {};
+    const response = await fetch(path, request);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'The request failed.');
+    return result;
+  }
+
+  function error(message) {
+    get('notice').textContent = message;
+    get('notice').hidden = !message;
+  }
+
+  function textElement(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+
+  function displayName(value) {
+    return value.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase());
+  }
+
+  async function render(state) {
+    active = state;
+    get('empty').hidden = true;
+    get('incident').hidden = false;
+    get('incident-id').value = state.id;
+    const path = new URL(location.href);
+    path.searchParams.set('incident', state.id);
+    history.replaceState(null, '', path);
+    get('saved-id').textContent = state.id;
+    get('summary-title').textContent = state.run ? state.run.pipeline : 'Incident summary';
+    get('status').textContent = displayName(state.status);
+    get('status').dataset.state = state.status;
+    get('message').textContent = state.message || 'Investigation is in progress.';
+    get('matches').hidden = !state.matches?.length;
+    get('matches').textContent = state.matches?.join(', ') || '';
+    get('metrics').hidden = !Object.keys(state.metrics || {}).length;
+    if (!get('metrics').hidden) {
+      get('duration').textContent = `${state.metrics.elapsed_s}s`;
+      get('rows').textContent = state.metrics.rows_committed;
+      get('expected-rows').textContent = state.metrics.expected_rows;
+    }
+    const rows = state.trace.map(event => {
+      const row = document.createElement('tr');
+      row.append(textElement('td', event.tool), textElement('td', event.outcome), textElement('td', event.detail));
+      return row;
+    });
+    get('trace').replaceChildren(...rows);
+    get('evidence').hidden = !state.evidence.length;
+    const sources = state.evidence.map(item => {
+      const line = document.createElement('li');
+      line.append(textElement('code', item.reference), document.createTextNode(`  ${item.detail}`));
+      return line;
+    });
+    get('sources').replaceChildren(...sources);
+    get('draft').hidden = !state.draft;
+    get('review-result').hidden = !state.review;
+    get('review-form').hidden = state.status !== 'awaiting_review';
+    get('simulation').hidden = true;
+    if (state.draft) {
+      get('diagnosis').textContent = state.draft.summary;
+      get('confidence').textContent = displayName(state.draft.confidence);
+      get('proposals').replaceChildren(...state.draft.proposed_actions.map(action => textElement('li', action)));
+    }
+    if (state.review) {
+      get('review-result').textContent = `${displayName(state.status)} by ${state.review.reviewer}.`;
+    }
+    if (state.status === 'approved') {
+      const report = await api(`/api/incidents/${encodeURIComponent(state.id)}/report`);
+      get('simulation').textContent = JSON.stringify(report.simulation, null, 2);
+      get('simulation').hidden = false;
+    }
+  }
+
+  async function handle(event, action) {
+    event.preventDefault();
+    if (busy) return;
+    const buttons = document.querySelectorAll('button');
+    busy = true;
+    buttons.forEach(button => { button.disabled = true; });
+    error('');
+    try { await action(); }
+    catch (failure) { error(failure.message); }
+    finally {
+      busy = false;
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+
+  get('start-form').addEventListener('submit', event => handle(event, async () => {
+    await render(await api('/api/investigations', { lookup: get('lookup').value }));
+  }));
+  get('load-form').addEventListener('submit', event => handle(event, async () => {
+    await render(await api(`/api/incidents/${encodeURIComponent(get('incident-id').value)}`));
+  }));
+  get('review-form').addEventListener('submit', event => handle(event, async () => {
+    const decision = event.submitter?.value;
+    if (!decision) return;
+    await render(await api('/api/reviews', {
+      incident_id: active.id, digest: active.draft_digest, decision, reviewer: get('reviewer').value
+    }));
+  }));
+
+  async function initialize() {
+    try {
+      const configuration = await api('/api/scenarios');
+      get('engine').textContent = configuration.engine === 'langgraph' ? 'LangGraph workflow' : 'Offline workflow';
+      const options = configuration.runs.map(run => {
+        const option = textElement('option', `${run.pipeline} · ${run.status}`);
+        option.value = run.id;
+        return option;
+      });
+      get('fixture-list').replaceChildren(...options);
+      const savedId = new URLSearchParams(location.search).get('incident');
+      if (savedId) await render(await api(`/api/incidents/${encodeURIComponent(savedId)}`));
+    } catch (failure) { error(failure.message); }
+  }
+  initialize();
+</script>
+</body>
+</html>
